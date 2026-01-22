@@ -1,0 +1,38 @@
+services:
+  stun_server:
+    build:
+      context: .
+      dockerfile: stun_server/Dockerfile
+    container_name: stun_server
+    ports:
+      - "8000:8000"
+    environment:
+      - STUN_HOST=0.0.0.0
+      - STUN_PORT=8000
+      - LOG_LEVEL=INFO
+
+  peer1:
+    build:
+      context: .
+      dockerfile: peer/Dockerfile
+    container_name: peer1
+    environment:
+      - USERNAME=peer1
+      - PEER_PORT=5001
+      - STUN_URL=http://stun_server:8000
+      - LOG_LEVEL=INFO
+    depends_on:
+      - stun_server
+
+  peer2:
+    build:
+      context: .
+      dockerfile: peer/Dockerfile
+    container_name: peer2
+    environment:
+      - USERNAME=peer2
+      - PEER_PORT=5002
+      - STUN_URL=http://stun_server:8000
+      - LOG_LEVEL=INFO
+    depends_on:
+      - stun_server
